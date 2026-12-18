@@ -1,0 +1,69 @@
+name: build
+
+on: push: branches: [ "main", "master" ] workflow_dispatch:
+
+jobs: build: runs-on: ubuntu-latest
+
+```
+
+steps:
+
+  - name: Checkout repository
+
+    uses: actions/checkout@v4
+
+  - name: Unzip Gelo_Mod_Codigo.zip
+
+    run: |
+
+      mkdir -p mod_src
+
+      unzip -o Gelo_Mod_Codigo.zip -d mod_src
+
+  - name: Setup Java 21
+
+    uses: actions/setup-java@v4
+
+    with:
+
+      distribution: 'temurin'
+
+      java-version: '21'
+
+  - name: Build mod with Gradle
+
+    run: |
+
+      GRADLEW=$(find mod_src -maxdepth 2 -name "gradlew" | head -n 1)
+
+      if [ -z "$GRADLEW" ]; then
+
+        echo "Error: No se encontró gradlew dentro de Gelo_Mod_Codigo.zip"
+
+        exit 1
+
+      fi
+
+      PROJECT_DIR=$(dirname "$GRADLEW")
+
+      cd "$PROJECT_DIR"
+
+      chmod +x gradlew
+
+      ./gradlew build --no-daemon
+
+  - name: Upload compiled JAR
+
+    uses: actions/upload-artifact@v4
+
+    with:
+
+      name: gelo-mod
+
+      path: |
+
+        mod_src/**/build/libs/*.jar
+
+        !mod_src/**/build/libs/*-sources.jar
+
+```
